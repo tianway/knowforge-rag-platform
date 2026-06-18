@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-import os
 import uuid
-from pathlib import Path
 
 from fastapi import APIRouter
 from fastapi.responses import FileResponse
@@ -49,20 +47,3 @@ async def create_session(scenario_id: str | None = None):
     """创建页面端使用的会话 ID。"""
     scenario = resolve_scenario(scenario_id)
     return {"session_id": f"{scenario.scenario_id}:{uuid.uuid4()}", "scenario_id": scenario.scenario_id}
-
-
-@router.get("/docs")
-@router.get("/docs/{full_path:path}")
-async def read_docs(full_path: str = ""):
-    """提供 mkdocs 构建的文档页面（site/ 目录）。"""
-    docs_dir = Path("site")
-    if not full_path or full_path.endswith("/"):
-        full_path = os.path.join(full_path, "index.html")
-    elif not full_path.endswith(".html") and "." not in Path(full_path).suffix:
-        full_path = full_path + ".html" if not full_path.endswith("/") else os.path.join(full_path, "index.html")
-
-    file_path = docs_dir / full_path
-    if not file_path.exists() or not file_path.is_file():
-        file_path = docs_dir / "index.html"
-
-    return FileResponse(str(file_path), headers={"Cache-Control": "no-store"})

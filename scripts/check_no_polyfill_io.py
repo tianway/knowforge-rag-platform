@@ -11,12 +11,10 @@ SCAN_TARGETS = (
     ROOT / "Dockerfile",
     ROOT / "docker-compose.yml",
     ROOT / "docker-compose.milvus.yml",
-    ROOT / "mkdocs.yml",
     ROOT / "README.md",
     ROOT / "docs",
     ROOT / "qa_core",
     ROOT / "scripts",
-    ROOT / "site",
     ROOT / "static",
     ROOT / "tests",
 )

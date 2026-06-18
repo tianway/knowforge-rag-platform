@@ -6,11 +6,9 @@
 
 当前业务场景已经冻结为 8 个，一期不再继续新增场景包；后续重点放在资料质量、评测回归、版本治理和二期 Agent 能力。
 
-如果是第一次学习或准备演示，建议先看 [最小学习路径](docs/TEACHING_MINIMAL_PATH.md)、[学习与演示总入口](docs/learning_demo_guide.md) 和 [标准演示 Runbook](docs/standard_demo_runbook.md)。前者帮助先抓主线，后两者按“怎么跑、怎么看代码、怎么演示”的顺序串起当前文档和主链路。
+如果需要快速判断当前仓库的交付边界，先看 [当前项目状态](docs/current_project_status.md)。该文档明确区分已验证的 RAG 能力和未覆盖的生产级 SaaS 能力。
 
-如果需要快速判断当前仓库的交付边界，先看 [当前项目状态](docs/current_project_status.md)。该文档明确区分已验证的 RAG 教学/演示能力和未覆盖的生产级 SaaS 能力。
-
-如果需要从第 05 章开始按章节跟敲项目代码，进入 [codealong/](codealong/README.md)。该目录和主项目源码分开，按章节提供可运行、可测试的小闭环。
+整体架构和主链路说明见 [项目架构](docs/PROJECT_ARCHITECTURE.md) 与 [完整流程](docs/architecture_full_flow.md)。
 
 ## 学习路径减法
 
@@ -223,11 +221,6 @@ docker compose --env-file .env.compose ps
 
 - 问答页：http://127.0.0.1:8000/
 - 状态页：http://127.0.0.1:8000/admin
-- 讲义页：http://127.0.0.1:8000/docs
-
-讲义和流程动画由宿主机 `./site` 挂载到容器 `/app/site`。修改 `docs/` 或
-`docs/animation/` 后，先执行 `python -m mkdocs build`，刷新 `/docs/...` 即可看到更新；
-不需要为了讲义内容重建 API 镜像。
 
 ### 6.2 本机 API 调试
 
@@ -477,9 +470,9 @@ API 调试配置里。宿主机直接跑诊断时，脚本会把这些容器内�
 python scripts/enterprise_overlay/analyze_enterprise_data_realism.py --output reports/verification/enterprise_data_realism_latest.json
 ```
 
-当前 `scenarios/` 是可控教学样本。企业仿真数据包位于 `data_packs/enterprise_realistic_pack/`，
+当前 `scenarios/` 是可控样本。企业仿真数据包位于 `data_packs/enterprise_realistic_pack/`，
 其中 `clean_overlay/` 可用于后续入库增强，`dirty_samples/` 只用于资料治理演示，不默认进入
-active 知识库版本。详细说明见 [enterprise_data_realism.md](docs/enterprise_data_realism.md)。
+active 知识库版本。
 
 clean overlay 预检：
 
@@ -594,13 +587,16 @@ avg_keyword_coverage = 0.9922
 
 | 文档 | 用途 |
 | --- | --- |
-| `docs/index.md` | 19 讲系统课程首页、学习优先级和二期规划 |
-| `docs/course-outline.md` | 课程大纲、学习路线和 P3 扩展方向 |
-| `docs/01-project-overview.md` | 项目概述、环境搭建和生产部署说明 |
-| `docs/16-ingestion-pipeline.md` | 文档入库、FAQ 入库和 IndexManifest 增量机制 |
-| `docs/17-quality-evaluation.md` | RAG 回归验收、入库质量检查和 Bad Case 沉淀 |
-| `docs/19-observability-tracing.md` | LangSmith Trace、阶段耗时诊断和观测闭环 |
-| `docs/appendix/` | 8 个技术附录 |
+| `docs/PROJECT_ARCHITECTURE.md` | 项目整体架构和分层说明 |
+| `docs/architecture_full_flow.md` | 完整主链路流程 |
+| `docs/current_architecture_flow.md` | 当前实现的链路现状 |
+| `docs/current_project_status.md` | 交付边界、已验证能力和未覆盖范围 |
+| `docs/ENVIRONMENT_SETUP.md` | 环境搭建和依赖准备 |
+| `docs/data_scope_isolation.md` | 多租户、数据域和检索过滤隔离 |
+| `docs/kb_version_management.md` | 知识库版本、激活和回滚 |
+| `docs/coding_style_cn.md` | 代码风格约定 |
+| `docs/commenting_guidelines.md` | 注释规范 |
+| `docs/core_terms.md` | 核心术语表 |
 
 ## 12. 二期方向
 

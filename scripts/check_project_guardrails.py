@@ -250,11 +250,6 @@ def check_env_file_contract() -> list[GuardrailIssue]:
     if ".env.compose.example" in parsed and ".env.compose" in parsed:
         if set(parsed[".env.compose"].keys()) != set(parsed[".env.compose.example"].keys()):
             issues.append(GuardrailIssue(PROJECT_ROOT / ".env.compose", 1, ".env.compose 的配置项必须与 .env.compose.example 保持一致。"))
-    course_outline = PROJECT_ROOT / "docs" / "course-outline.md"
-    if course_outline.exists():
-        text = course_outline.read_text(encoding="utf-8")
-        if "`docker compose ps`" in text:
-            issues.append(GuardrailIssue(course_outline, 1, "课程大纲中的 Compose 验收命令必须显式使用 --env-file .env.compose。"))
     return issues
 
 

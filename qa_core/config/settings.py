@@ -13,7 +13,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 def _discover_project_root() -> Path:
-    """定位真实仓库根目录，保证 codealong 章节也复用主项目资源。"""
+    """定位真实仓库根目录，作为各模块解析资源路径的基准。"""
     current = Path(__file__).resolve()
     for parent in current.parents:
         if (parent / "qa_core").exists() and (parent / "scenarios").exists() and (parent / "models").exists():
