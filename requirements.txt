@@ -32,7 +32,3 @@ python-multipart==0.0.20
 ragas==0.3.6
 websocket-client==1.8.0
 websockets==15.0.1
-markdown==3.7
-pymdown-extensions==10.14
-pygments==2.19
-mkdocs-material==9.7.6

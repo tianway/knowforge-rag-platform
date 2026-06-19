@@ -94,7 +94,6 @@ services:
       - ./scenarios:/app/scenarios
       - ./reports:/app/reports
       - ./logs:/app/logs
-      - ./site:/app/site:ro
       - ./static:/app/static:ro
     depends_on:
       mysql:

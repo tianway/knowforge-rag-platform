@@ -110,10 +110,6 @@ foreach ($directory in @("logs", "reports")) {
     Ensure-Directory -Path $directory
 }
 
-if (-not (Test-Path -LiteralPath (Join-Path $RepoRoot "site\index.html"))) {
-    Write-Warning "site/index.html was not found. Run 'python -m mkdocs build' before opening /docs in Docker."
-}
-
 Write-Host "Validating docker compose config..."
 Invoke-Compose -Arguments @("config", "--quiet")
 

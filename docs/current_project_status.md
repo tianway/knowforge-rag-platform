@@ -1,10 +1,10 @@
 # 当前项目状态
 
-本文用于说明当前仓库的交付边界，避免把教学/演示型 RAG 平台误读为完整生产 SaaS。
+本文用于说明当前仓库的交付边界，避免把工程实践型 RAG 底座误读为完整生产 SaaS。
 
 ## 定位
 
-KnowForge RAG Platform 当前定位是企业级多场景 RAG 教学与作品集项目。核心目标是展示：
+KnowForge RAG Platform 当前定位是企业级多场景 RAG 底座与工程实践项目。核心目标是提供并验证：
 
 - LangChain + Milvus Hybrid Search 的 RAG 主链路；
 - 多场景、多 source、知识库版本和数据隔离；
@@ -17,12 +17,12 @@ KnowForge RAG Platform 当前定位是企业级多场景 RAG 教学与作品集�
 
 ```powershell
 python -m compileall app.py qa_core scripts tests
-python -m pytest tests -q
+python -m pytest -q -p no:cacheprovider
 python scripts/check_project_guardrails.py
-python scripts/check_docs_consistency.py
+python scripts/check_no_polyfill_io.py
 ```
 
-其中单元测试覆盖检索过滤、上下文构建、Prompt Profile、API 保护和场景/意图等纯逻辑能力。
+2026-06-19 在 `my_rag` 环境中，完整测试结果为 `72 passed, 13 subtests passed`。测试覆盖检索过滤、上下文构建、Prompt Profile、API 保护、场景/意图和 MySQL 元数据存储等能力。
 
 ## 运行模式
 

@@ -1,6 +1,6 @@
 # KnowForge RAG Platform
 
-这是一个基于 `LangChain + Milvus Hybrid Search + FastAPI` 的多场景 RAG 教学项目。项目目标不是做一个简单聊天页面，而是把企业级 RAG 的主链路、知识库治理、RAG 回归验收、版本管理、数据隔离和流式问答做成可以演示、可以验收、可以写进简历的完整工程。
+这是一个基于 `LangChain + Milvus Hybrid Search + FastAPI` 的企业级多场景 RAG 底座平台。项目目标不是做一个简单聊天页面，而是把 RAG 主链路、知识库治理、回归验收、版本管理、数据隔离和流式问答做成可以演示、可以验收、可以持续扩展的完整工程。
 
 工程名统一为 `knowforge-rag-platform`，产品展示名为 **KnowForge RAG Platform**，中文定位是 **企业级多场景 RAG 知识平台**。
 
@@ -10,9 +10,9 @@
 
 整体架构和主链路说明见 [项目架构](docs/PROJECT_ARCHITECTURE.md) 与 [完整流程](docs/architecture_full_flow.md)。
 
-## 学习路径减法
+## 阅读路径
 
-第一次学习不要从所有脚本、所有业务场景和所有状态页卡片开始。建议按三层看：
+第一次了解项目时，不必从所有脚本、业务场景和状态页卡片开始。建议按三层看：
 
 | 层级 | 范围 | 目标 |
 | --- | --- | --- |
@@ -87,7 +87,7 @@
 | 性能基线 | 固定 `phase1_performance_baseline.json`，覆盖 8 个场景的 FAQ、文档 RAG 和表格 RAG |
 | 就绪总报告 | 汇总表格、负样本、版本对比、性能和接口冒烟，生成一期交付视图 |
 | Bad Case 闭环 | LangSmith Trace + Annotation + Dataset，人工确认后进入回归评测 |
-| 企业仿真数据包 | `data_packs/enterprise_realistic_pack/` 提供 clean overlay 和 dirty samples，用于拉近教学数据与真实企业资料现场的距离 |
+| 企业仿真数据包 | `data_packs/enterprise_realistic_pack/` 提供 clean overlay 和 dirty samples，用于拉近样例数据与真实企业资料现场的距离 |
 
 ## 4. 技术架构
 
@@ -239,10 +239,10 @@ ADMIN_API_TOKEN=随机长令牌
 ```
 
 `DASHSCOPE_API_KEY` 不是形式校验。服务启动前会实际调用一次 OpenAI-compatible
-LLM 接口，Key 欠费、无权限、模型名错误或服务地址不可用都会直接启动失败。正式学习和演示前
+LLM 接口，Key 欠费、无权限、模型名错误或服务地址不可用都会直接启动失败。正式运行和演示前
 请先运行 `python scripts/check_langchain_stack.py`，确认模型服务可用。
 
-LangSmith 是企业观测和评测主入口，但本地教学 smoke 不强制开启。未配置
+LangSmith 是企业观测和评测主入口，但本地 smoke 不强制开启。未配置
 `LANGSMITH_TRACING=true` 和 `LANGSMITH_API_KEY` 时，状态页会显示未启用，接口验收仍会通过；
 正式企业化演示时再打开 LangSmith tracing。
 
