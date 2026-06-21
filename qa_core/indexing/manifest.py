@@ -104,10 +104,6 @@ class IndexManifest(_MySqlStore):
         """兼容旧文件版接口；MySQL 每次 update 已经持久化。"""
         return None
 
-    def reload(self) -> None:
-        """兼容旧文件版接口；MySQL 查询始终读取最新数据。"""
-        return None
-
     @staticmethod
     def key(
         source: str,
@@ -143,18 +139,6 @@ class IndexManifest(_MySqlStore):
                 {"manifest_key": key},
             ).mappings().fetchone()
         return ManifestRecord.from_row(row) if row else None
-
-    def is_unchanged(
-        self,
-        source: str,
-        file_path: str | Path,
-        fingerprint: str,
-        kb_version: str | None = None,
-        scenario_id: str | None = None,
-    ) -> bool:
-        """检查当前文件指纹是否与清单一致。"""
-        record = self.get(source, file_path, kb_version, scenario_id)
-        return bool(record and record.fingerprint == fingerprint)
 
     def update(
         self,
@@ -212,17 +196,6 @@ class IndexManifest(_MySqlStore):
                     "chunk_schema_version": chunk_schema_version,
                 },
             )
-
-    def remove(
-        self,
-        source: str,
-        file_path: str | Path,
-        kb_version: str | None = None,
-        scenario_id: str | None = None,
-    ) -> ManifestRecord | None:
-        """从清单中移除一个文件，并返回其旧记录。"""
-        key = self.key(source, file_path, kb_version, scenario_id)
-        return self.remove_by_key(key)
 
     def iter_records(
         self,

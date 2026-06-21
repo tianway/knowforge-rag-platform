@@ -524,19 +524,9 @@ python scripts/check_evaluation_gate.py --dataset eval_sets/enterprise_overlay_r
 - 最新多轮追问评测；
 - 最新性能回归结果；
 - 最新企业资料真实度、clean overlay 预检和 dirty samples 治理摘要；
-- 当前 bad case 复核分层；
 - 当前本地通电状态。
 
-这轮又补了两类状态页筛选能力：
-
-- 时间窗口：最近 `30m / 6h / 24h / 7d / 全部时间`
-- 定位维度：按 `closure_bucket / session_id / trace_id` 聚焦 bad case 和 trace
-
-现在状态页不只是“看报表”，而是可以直接回答：
-
-- 这次新增问题是最近 24 小时出现的，还是旧历史遗留；
-- 某次验收会话里到底是哪条 trace 开始回答变差；
-- 这是边界拦截本来就对，还是知识覆盖真的缺了。
+本地 bad case 复核、提升脚本和状态页 bad case 筛选已不再维护，异常样本统一通过 LangSmith Trace/Annotation/Dataset 沉淀。
 
 ## 9. 当前验证结果
 

@@ -31,7 +31,7 @@ qa_core/governance/data_scope.py
 
 - `qa_core/indexing/`：入库 metadata 写入 `tenant_id`、`dataset_id`、`visibility`、`allowed_roles`。
 - `qa_core/retrieval/filters.py`：Milvus expr 追加数据域过滤条件。
-- `qa_core/application/service.py`：`preview_query`、`stream_query`、`debug_retrieval` 传递 `DataScope`。
+- `qa_core/application/service.py`：`stream_query`、`debug_retrieval`、`validate_source` 传递 `DataScope`。
 - `qa_core/schemas.py`：请求体支持 `tenant_id`、`dataset_id`、`visibility`、`user_role`、`user_roles`。
 - `qa_core/api/chat.py`：HTTP、WebSocket、debug、feedback 透传数据域参数。
 - `static/index.html`：页面增加租户、数据集、角色的轻量输入。

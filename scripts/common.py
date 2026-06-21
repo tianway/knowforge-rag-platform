@@ -19,30 +19,6 @@ from typing import Any
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-REPORT_SUMMARY_KEYS = (
-    "total",
-    "errors",
-    "recall_at_k",
-    "mrr",
-    "avg_keyword_coverage",
-    "source_inference_accuracy",
-    "prompt_profile_accuracy",
-    "scenario_isolation_accuracy",
-    "avg_total_ms",
-    "p95_total_ms",
-    "avg_first_token_ms",
-    "p95_first_token_ms",
-    "scenario_count",
-    "comparable_scenario_count",
-    "total_regressions",
-    "total_errors",
-    "skipped_scenario_count",
-    "failed_count",
-    "ready_count",
-    "pending_count",
-    "executed_count",
-    "skipped_count",
-)
 
 
 @dataclass(frozen=True)
@@ -82,69 +58,6 @@ def utc_now() -> str:
     一部分报告使用本地时间、一部分报告使用 UTC。
     """
     return datetime.now(timezone.utc).isoformat()
-
-
-def read_json_report(path: str | Path) -> dict[str, Any]:
-    """读取报告 JSON；缺失或损坏时返回统一失败对象。
-
-    使用场景：
-    - 就绪总报告、发布可读报告和交付报告都只读取已有离线报告；
-    - 报告缺失不应该抛异常中断页面或脚本，而应该以 `missing=true` 明确展示；
-    - 调用方可以继续用同一套 `ok/path/reason` 字段生成 Markdown 或状态页摘要。
-    """
-    report_path = Path(path)
-    if not report_path.exists():
-        return {"ok": False, "missing": True, "path": str(report_path), "reason": "报告不存在"}
-    try:
-        payload = read_json_file(report_path)
-    except (OSError, json.JSONDecodeError) as exc:
-        return {"ok": False, "missing": False, "path": str(report_path), "reason": str(exc)}
-    payload.setdefault("path", str(report_path))
-    return payload
-
-
-def compact_report_summary(report: dict[str, Any], *, keys: tuple[str, ...] = REPORT_SUMMARY_KEYS) -> dict[str, Any]:
-    """抽取报告中的高信号字段，避免汇总报告被完整 JSON 撑大。
-
-    不同报告有两种常见形态：指标直接在顶层，或放在 `metrics` 下。这里统一处理，并额外
-    统计 `steps/checks` 的通过数量，让质量检查和 API 冒烟也能用同一套摘要口径。
-    """
-    metrics = report.get("metrics") if isinstance(report.get("metrics"), dict) else report
-    summary = {key: metrics.get(key) for key in keys if key in metrics}
-    if isinstance(report.get("checks"), dict):
-        checks = dict(report["checks"])
-        summary["checks_passed"] = sum(1 for value in checks.values() if value)
-        summary["checks_total"] = len(checks)
-    if isinstance(report.get("steps"), list):
-        steps = list(report["steps"])
-        summary["steps_passed"] = sum(1 for item in steps if isinstance(item, dict) and item.get("ok"))
-        summary["steps_total"] = len(steps)
-    return summary
-
-
-def status_text(value: Any) -> str:
-    """把布尔状态转成人能快速扫描的中文。"""
-    if value is True:
-        return "通过"
-    if value is False:
-        return "未通过"
-    return "未生成"
-
-
-def report_status_text(report: dict[str, Any]) -> str:
-    """把报告对象转换成状态文本，优先区分缺失报告。"""
-    if report.get("missing"):
-        return "缺失"
-    return status_text(report.get("ok"))
-
-
-def number_text(value: Any, digits: int = 4) -> str:
-    """格式化报告中的数值指标。"""
-    if isinstance(value, float):
-        return f"{value:.{digits}f}"
-    if isinstance(value, int):
-        return str(value)
-    return "未生成"
 
 
 def write_json_file(path: str | Path, payload: dict[str, Any]) -> str:

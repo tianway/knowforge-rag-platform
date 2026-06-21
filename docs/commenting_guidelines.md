@@ -79,7 +79,7 @@ def example():
 - `qa_core/application/service.py`：为什么这个分支直接返回、为什么先 FAQ 后文档、为什么保存历史。
 - `qa_core/retrieval/`：为什么使用 Milvus BM25、dense/sparse 权重、rerank、去重。
 - `qa_core/indexing/`：为什么使用父子块、为什么增量入库、为什么 FAQ answer 放 metadata。
-- `qa_core/intent/classifier.py`：为什么规则优先、什么时候用 LLM 结构化识别、为什么需要 source 推断。
+- `qa_core/intent/classifier.py`：为什么纯规则按优先级识别、为什么不命中时默认知识查询、为什么需要 source 推断。
 - `qa_core/memory/history.py`：为什么使用摘要 + 最近消息、为什么 MySQL 只做历史和反馈。
 
 ## 5. 不推荐的注释
@@ -144,12 +144,12 @@ Invoke-WebRequest http://127.0.0.1:8000/health
 | `app.py` | 应用创建、CORS、静态资源、startup preflight、router 注册 | 明确入口只负责启动和注册，不承载业务路由细节。 |
 | `qa_core/api/` | 页面、WebSocket、debug、HTTP preview、管理接口、知识库版本接口 | 明确协议层职责、为什么复杂问题走 WebSocket、为什么 debug 不生成答案、为什么管理接口需要令牌。 |
 | `qa_core/application/service.py` | QAService、stream_query、FAQ 直出、上下文构造 | 解释主 RAG 编排顺序、直接答案、FAQ 直出风险、父子块上下文选择。 |
-| `qa_core/intent/classifier.py` | classify_intent、LLM 结构化意图 | 解释规则优先、LLM 结构化识别、source 推断边界。 |
+| `qa_core/intent/classifier.py` | classify_intent、纯规则意图识别 | 解释规则优先级、不命中默认知识查询、source 推断边界。 |
 | `qa_core/retrieval/strategy.py` | RetrievalPlan、build_retrieval_plan | 解释为什么采用确定性计划，而不是旧版 LLM 策略选择器。 |
 | `qa_core/prompts/profiles.py` | PromptProfile、build_answer_prompt_profile | 解释为什么 FAQ、业务知识咨询、追问使用不同模板，以及为什么模板选择必须确定性。 |
 | `qa_core/retrieval/` | embedding、reranker、Milvus store、BM25 | 解释运行时缓存、Milvus hybrid、rerank、为什么不缓存最终答案。 |
 | `qa_core/indexing/` | DocumentLoaderSpec、loader 注册表、splitter、增量入库、FAQ CSV | 解释为什么用注册表替代 if/elif、为什么离线入库、为什么父子块、为什么 answer 放 metadata。 |
-| `qa_core/memory/history.py` | HistoryStore 缓存和上下文 | 解释为什么历史存 MySQL、为什么摘要 + 最近消息，不缓存 session 上下文。 |
+| `qa_core/memory/history.py` | ChatHistoryStore 缓存和上下文 | 解释为什么历史存 MySQL、为什么摘要 + 最近消息，不缓存 session 上下文。 |
 | `qa_core/memory/feedback.py` | FeedbackStore | 解释反馈只写 MySQL、为什么不直接影响在线答案。 |
 | `qa_core/config/settings.py` | Settings 缓存 | 解释配置读取优先级和 cache_clear 场景。 |
 | `qa_core/llm/client.py` | ChatOpenAI 客户端 | 解释流式/非流式客户端区分，禁止缓存 LLM 输出。 |

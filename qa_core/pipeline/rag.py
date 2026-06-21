@@ -118,7 +118,8 @@ def stream_query(
         raw_answer = context.answer
         # 确保 RAG 答案带有可见来源编号，模型漏写时在末尾补充"参考来源"
         answer = enforce_answer_citations(raw_answer, answer_prepared.context_docs)
-        # 引用补强后为空说明答案被来源验证完全清除（如全部编造），此时返回确定性信息不足提示
+        # raw_answer 为空（模型未生成内容或无可用上下文）时，enforce_answer_citations 也返回空，
+        # 此时返回确定性的信息不足提示，而不是把空答案推给用户
         if not answer:
             answer = f"信息不足，无法确认，请联系人工支持：{context.scenario.support_contact}。"
             yield from _finish_with_single_answer(context, history, query, answer, record_save_stage=True)
@@ -307,7 +308,7 @@ def debug_retrieval(
     prepared = prepare_retrieval(context)
 
     # ── Stage 2: FAQ + doc retrieval (each returns empty result if plan disables it) ──
-    # 按检索计划并行查询 FAQ 和文档集合
+    # 按检索计划依次查询 FAQ 和文档集合（计划禁用某一路时对应函数直接返回空结果）
     faq_result = search_faq(context, prepared)
     doc_result = search_doc(context, prepared)
     # 将各阶段耗时写回 retrieval_info

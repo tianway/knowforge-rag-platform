@@ -26,7 +26,7 @@ async def read_root():
 
 @router.get("/admin")
 async def read_admin_page():
-    """提供本地教学状态页。"""
+    """提供本地管理诊断状态页。"""
     return _static_page("static/admin.html")
 
 

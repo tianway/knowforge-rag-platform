@@ -32,7 +32,6 @@ git pull
 ```powershell
 docker compose --env-file .env.compose config --quiet
 python scripts/check_project_guardrails.py
-python scripts/check_docs_consistency.py
 python scripts/check_no_polyfill_io.py
 pytest tests -q
 ```
@@ -81,31 +80,5 @@ git push origin v2.0.0-phase2-baseline
 
 - `v1.0.0-phase1-baseline`
 - `v1.0.1-phase1-maintenance`
-- `v1.1.0-codealong-complete`
 - `v2.0.0-phase2-baseline`
 - `v3.0.0-phase3-baseline`
-
-`v1.1.0-codealong-complete` 表示 `codealong/` 已经完成第 05 章到第 19 章的课堂版跟敲闭环。这个标签不是生产功能版本，而是课程代码阶段节点。
-
-## 跟敲项目代码边界
-
-跟敲型课程代码放在本仓库顶层 `codealong/` 目录：
-
-```text
-codealong/
-  README.md
-  CODEALONG_PLAN.md
-  chapters/
-    ch05_intent_classification/
-    ch06_retrieval_strategy/
-    ...
-```
-
-`codealong/` 由 Git 管理，但不会进入主项目 Docker 镜像。它和主项目源码保持清晰边界：
-
-- 主项目源码仍放在 `qa_core/`、`app.py`、`scripts/`、`scenarios/` 等目录。
-- 学生跟敲代码只放在 `codealong/chapters/`。
-- 主项目测试不默认扫描 `codealong/`。
-- 跟敲章节需要自己的 README、源码和测试，保证每章结束都有独立闭环。
-
-如果一期主项目发生修复，先判断是否影响课堂跟敲；只同步真正需要学生理解和亲手实现的部分，不把完整生产工程细节直接塞进跟敲目录。

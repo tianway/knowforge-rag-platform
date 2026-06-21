@@ -49,11 +49,13 @@ def percentile(values: list[float], ratio: float) -> float:
 
 
 def warmup_service(service, item: dict[str, Any], args: argparse.Namespace) -> dict[str, Any]:
-    """用第一条样本预热主链路，但不纳入统计。
+    """用第一条样本预热主链路，正常情况下不纳入统计。
 
-    本地教学环境里，首次请求会加载模型、Milvus collection 或连接池。这个成本对用户
-    冷启动有意义，但会扭曲“稳定运行阶段”的性能基线。因此默认先跑一条 warmup，并在
-    报告中记录它的耗时，让读者知道冷启动成本没有被隐藏。
+    首次请求会加载模型、Milvus collection 或连接池。这个成本对用户冷启动有意义，但会
+    扭曲“稳定运行阶段”的性能基线。因此默认先跑一条 warmup，并在报告中记录它的耗时，
+    让读者知道冷启动成本没有被隐藏。
+
+    边界：数据集只有一条样本时，调用方会回退为对这条样本既预热又统计，否则统计集为空。
     """
     return run_case(service, item, 0, args)
 

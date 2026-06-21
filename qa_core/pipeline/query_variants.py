@@ -85,7 +85,7 @@ def _heuristic_variants(query: str, max_extra: int) -> list[str]:
 
 
 def _looks_like_short_structured_question(query: str) -> bool:
-    """判断问题的常见同义说法是否已被配置规则覆盖，无需进一步 LLM 扩展。"""
+    """判断问题是否短小且带结构化标记，足以跳过变体扩展。"""
     return get_rule_config().query_variants.is_short_structured_question(query)
 
 

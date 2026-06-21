@@ -101,12 +101,12 @@
 
 这样设计的原因是：FAQ 适合确定答案，文档 RAG 适合整合资料；两者混在一个粗暴流程里，会同时损失准确率和可解释性。
 
-当前没有改成纯 PyMilvus 自研适配器。教学版的取舍是：用 `langchain-milvus`
+当前没有改成纯 PyMilvus 自研适配器。工程实践上的取舍是：用 `langchain-milvus`
 承接 RAG VectorStore、Document 和混合检索封装，用 `milvus_compat.py` 集中处理
-底层连接现实。这样课堂重点仍然放在 RAG 主链路，而不是把大量时间花在 Milvus schema、
+底层连接现实。这样重点仍然放在 RAG 主链路，而不是把大量时间花在 Milvus schema、
 ORM alias 和客户端兼容细节上。
 
-FAQ 性能上，当前意图识别采用“场景 source 推断 + 短问题问法规则”提前识别标准问答形态。例如“交易对手命中制裁名单怎么办？”可以通过 `cross_border_risk` 的 `source_patterns` 推断为 `sanction`，并因“怎么办”命中标准问答形态，直接进入 FAQ 优先检索，减少一次不必要的 LLM 意图分类调用。这个优化不引入缓存，也不牺牲知识库版本和数据隔离。
+FAQ 性能上，当前意图识别采用“场景 source 推断 + 短问题问法规则”提前识别标准问答形态。例如“交易对手命中制裁名单怎么办？”可以通过 `cross_border_risk` 的 `source_patterns` 推断为 `sanction`，并因“怎么办”命中标准问答形态，直接进入 FAQ 优先检索，省去后续不必要的文档检索和 LLM 生成开销。这个优化不引入缓存，也不牺牲知识库版本和数据隔离。
 
 ## 6. 多版本和隔离
 
@@ -148,7 +148,7 @@ FAQ 性能上，当前意图识别采用“场景 source 推断 + 短问题问�
 当前 API 边界：
 
 - `app.py` 只做应用启动、静态资源、CORS、startup preflight 和 router 注册；
-- `qa_core/api/chat.py` 承接 `/api/stream`、`/api/query`、历史、反馈和检索诊断；
+- `qa_core/api/chat.py` 承接 `/api/stream`、历史、反馈和检索诊断；
 - `qa_core/api/admin.py` 承接 LangSmith 状态、入库报告、回归报告等只读接口；
 - `qa_core/api/kb_versions.py` 承接知识库版本查看、激活和归档；
 - `qa_core/application/service.py` 仍然是 RAG 业务编排入口，API 层不直接拼 prompt 或查 Milvus。
@@ -300,5 +300,5 @@ API_RATE_LIMIT_PER_MINUTE=120
 - 问答页：http://127.0.0.1:8000/
 - 状态页：http://127.0.0.1:8000/admin
 
-本文档只描述当前优化后架构。历史方案分析见 `docs/archive/optimization_implementation.md` 和 `docs/legacy_retirement.md`。
+本文档只描述当前优化后架构。
 

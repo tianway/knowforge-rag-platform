@@ -9,8 +9,11 @@
 3. 禁止恢复旧版 `mysql_qa` / `rag_qa` / `legacy` 等运行入口；
 4. 禁止代码重新引用旧链路模块；
 5. 禁止恢复旧版 static/docs 自定义讲义导出链路；
-6. `requirements.txt` 必须锁定版本，避免教学环境漂移；
-7. 必须存在 `requirements.lock.txt`，记录当前环境的完整依赖快照。
+6. 禁止引用已下线的环境开关（如 RERANK_ENABLED / INTENT_LLM_ENABLED）和已弃用依赖（rank_bm25 / RedisSearch）；
+7. `requirements.txt` 必须锁定版本，并存在 `requirements.lock.txt` 完整依赖快照；
+8. 密钥卫生：`.gitignore`、`.env` 模板占位符、`.dockerignore` 必须满足约定；
+9. env 契约：docker-compose 与 `.env`/`.env.compose` 的边界和键保持一致；
+10. 冻结场景包：8 个场景的 toml 必填字段、collection 去重、FAQ CSV 与多格式文档校验。
 """
 
 from __future__ import annotations

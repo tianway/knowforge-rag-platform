@@ -200,7 +200,7 @@ def _apply_table_preference(prefer_table: bool, run_doc: bool, params: dict, set
 
 
 def build_retrieval_plan(query: str, intent: IntentResult) -> RetrievalPlan:
-    """根据问题形态和意图结果构建检索策略。按 5 层决策逐层收紧参数。（★★★ 核心）
+    """根据问题形态和意图结果构建检索策略。在默认参数基线上链式调用 4 个决策层逐层收紧参数。（★★★ 核心）
 
     执行流程：
       1. 初始化默认参数：问题清洗、类别识别、表格偏好识别、短句识别。

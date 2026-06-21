@@ -376,7 +376,7 @@ flowchart LR
 | 变体 | `pipeline/query_variants.py` | generate_query_variants (同义检索表达) |
 | 引用 | `pipeline/citations.py` | enforce_answer_citations / enforce_table_row_details |
 | 事件 | `pipeline/events.py` | start / status / token / end / error 事件构造 |
-| 意图 | `intent/classifier.py` | classify_intent (6级规则 + LLM) |
+| 意图 | `intent/classifier.py` | classify_intent (6级规则) |
 | 类别 | `intent/question_category.py` | infer_question_category / is_table_query |
 | 检索 | `retrieval/store.py` | MilvusHybridStore (Dense+Sparse) |
 | 策略 | `retrieval/strategy.py` | build_retrieval_plan (4层决策) |

@@ -115,7 +115,7 @@ python scripts/rebuild_kb_version.py --scenario engineering_project_qa --new-ver
 
 ```powershell
 python scripts/check_project_guardrails.py
-python -m unittest discover -s tests -p "test_*.py"
+python -m pytest tests -q
 ```
 
 真实链路验收：

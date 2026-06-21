@@ -120,43 +120,6 @@ class FeedbackStore(_MySqlStore):
             )
             return int(result.lastrowid or 0)
 
-    def list_bad_feedback(
-        self,
-        *,
-        limit: int = 200,
-        scenario_id: str | None = None,
-        rating: str = "not_useful",
-    ) -> list[dict[str, Any]]:
-        """读取需要复盘的低质量反馈（只提供事实数据，正式入评测集由脚本二次审核）。"""
-        self.ensure_table()
-        safe_limit = max(1, min(int(limit), 1000))
-        filters = ["rating = :rating"]
-        params: dict[str, Any] = {"rating": rating, "limit": safe_limit}
-        if scenario_id:
-            filters.append("scenario_id = :scenario_id")
-            params["scenario_id"] = scenario_id
-        sql = f"""
-        SELECT
-            id, session_id, scenario_id, tenant_id, dataset_id,
-            question, answer, rating, comment, sources_json, created_at
-        FROM {self.settings.feedback_table_name}
-        WHERE {" AND ".join(filters)}
-        ORDER BY id DESC
-        LIMIT :limit
-        """
-        with self.engine.begin() as conn:
-            rows = conn.execute(text(sql), params).mappings().all()
-        result: list[dict[str, Any]] = []
-        for row in rows:
-            payload = dict(row)
-            try:
-                payload["sources"] = json.loads(payload.pop("sources_json") or "[]")
-            except json.JSONDecodeError:
-                payload["sources"] = []
-            payload["created_at"] = str(payload.get("created_at") or "")
-            result.append(payload)
-        return result
-
 
 @lru_cache(maxsize=1)
 def get_feedback_store() -> FeedbackStore:

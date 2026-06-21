@@ -215,30 +215,6 @@ class MilvusHybridStore:
                 return True
             raise
 
-    def delete_by_expr(self, expr: str) -> bool:
-        """按 Milvus 布尔表达式批量删除文档。
-
-        适合按 source、kb_version 或数据域批量清理，不需要逐个 chunk_id 删除。
-
-        参数：
-            expr: Milvus boolean expr，例如 ``source == "hr"``。
-
-        返回：
-            删除成功返回 True；expr 为空也视为成功.
-        """
-        if not expr:
-            return True
-        try:
-            # 按布尔表达式批量删除文档
-            return bool(self.store.delete(expr=expr))
-        except MilvusException as exc:
-            if "collection not found" in str(exc).lower():
-                logger.warning(
-                    "跳过按表达式删除：集合 %s 尚不存在，无需清理。", self.collection_name
-                )
-                return True
-            raise
-
     def search(
         self,
         query: str,

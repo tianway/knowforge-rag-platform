@@ -36,7 +36,7 @@ flowchart TD
     Factory --> Service["qa_core.application.service.QAService"]
 
     Service --> Scenario["qa_core.scenarios.registry.resolve_scenario"]
-    Service --> History["qa_core.memory.history.HistoryStore"]
+    Service --> History["qa_core.memory.history.ChatHistoryStore"]
     Service --> Intent["qa_core.intent.classifier.classify_intent"]
     Service --> Rewrite["qa_core.pipeline.rewrite.rewrite_query_if_needed"]
     Service --> Plan["qa_core.retrieval.strategy.build_retrieval_plan"]
@@ -52,7 +52,7 @@ flowchart TD
     Retrieval --> Embedding["BGE-M3 Embedding"]
     Retrieval --> Reranker["CrossEncoder Reranker"]
 
-    History --> MySQL["edu-mysql / MySQL<br/>chat_messages<br/>chat_session_summaries"]
+    History --> MySQL["knowforge-mysql / MySQL<br/>chat_messages<br/>chat_session_summaries"]
     FeedbackApi --> Feedback["qa_core.memory.feedback.FeedbackStore"]
     Feedback --> MySQL
     Trace --> TraceLog["LangSmith Trace"]
@@ -60,7 +60,7 @@ flowchart TD
     AdminReports --> Reports["reports/ingestion<br/>reports/evaluation"]
 
     LLM --> DashScope["DashScope OpenAI-compatible API"]
-    MilvusFAQ --> Milvus["edu-milvus 2.6.4"]
+    MilvusFAQ --> Milvus["knowforge-milvus 2.5.x"]
     MilvusDoc --> Milvus
 ```
 
@@ -95,7 +95,7 @@ sequenceDiagram
         S-->>U: token 直接答案
         S->>H: add_turn(question, answer)
         H->>DB: 写入 HumanMessage + AIMessage
-        S->>T: record_qa_trace
+        S->>T: record_query_trace
         S-->>U: end
     else 需要 RAG
         S->>S: rewrite_query_if_needed
@@ -112,7 +112,7 @@ sequenceDiagram
             S-->>U: token FAQ 标准答案
             S->>H: add_turn(question, answer)
             H->>DB: 写入历史
-            S->>T: record_qa_trace
+            S->>T: record_query_trace
             S-->>U: end sources/retrieval/prompt_profile
         else 文档 RAG
             S-->>U: status 正在匹配相关业务资料
@@ -128,7 +128,7 @@ sequenceDiagram
             end
             S->>H: add_turn(question, full_answer)
             H->>DB: 写入历史
-            S->>T: record_qa_trace
+            S->>T: record_query_trace
             S-->>U: end sources/intent/retrieval/prompt_profile
         end
     end
@@ -231,7 +231,7 @@ flowchart TD
     StreamEval --> EvalReport
     EvalReport --> EvaluationFiles["reports/evaluation/*.json"]
 
-    Online["QAService.preview_query / stream_query"] --> Trace["LangSmith Trace"]
+    Online["QAService.stream_query / debug_retrieval"] --> Trace["LangSmith Trace"]
     Trace --> LangSmith["LangSmith Dataset / Evaluation / Annotation"]
 
     Admin["/admin 状态页"] --> LangSmithApi["/api/admin/langsmith"]
@@ -253,10 +253,10 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-    API["edu-rag-api<br/>FastAPI + qa_core"] --> MySQL["edu-rag-mysql<br/>history / summary / feedback"]
-    API --> Milvus["edu-rag-milvus<br/>FAQ / Doc hybrid search"]
-    Milvus --> Etcd["edu-rag-etcd"]
-    Milvus --> Minio["edu-rag-minio"]
+    API["knowforge-api<br/>FastAPI + qa_core"] --> MySQL["knowforge-mysql<br/>history / summary / feedback"]
+    API --> Milvus["knowforge-milvus<br/>FAQ / Doc hybrid search"]
+    Milvus --> Etcd["knowforge-etcd"]
+    Milvus --> Minio["knowforge-minio"]
     API --> LocalModels["本地模型<br/>bge-m3<br/>bge-reranker-large"]
     API --> LLMProvider["DashScope<br/>OpenAI-compatible LLM"]
 

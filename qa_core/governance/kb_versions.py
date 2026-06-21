@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import json
 from dataclasses import asdict, dataclass, field
-from functools import lru_cache
 from typing import Any
 
 from sqlalchemy import text
@@ -144,21 +143,6 @@ class KnowledgeBaseVersionStore(_MySqlStore):
         self.version_table = safe_sql_identifier(KB_VERSIONS_TABLE, label="KB versions table")
         self.active_table = safe_sql_identifier(KB_ACTIVE_TABLE, label="KB active table")
         self._tables_ready = False
-
-    def reload(self) -> None:
-        """保留旧文件版接口；MySQL 每次查询都读取最新数据，无需 reload。"""
-        return None
-
-    @property
-    def data(self) -> dict[str, Any]:
-        """兼容旧调用方的只读数据视图。新代码应使用显式方法。"""
-        active, previous = self._active_pointer()
-        return {
-            "scenario_id": self.scenario.scenario_id,
-            "active_version": active,
-            "previous_version": previous,
-            "versions": {item.kb_version: item.as_dict() for item in self.list_versions()},
-        }
 
     def ensure_tables(self) -> None:
         """按需创建知识库版本表和 active 指针表。"""
@@ -564,9 +548,3 @@ def version_metadata(kb_version: str | None, scenario_id: str | None = None) -> 
         "reranker_model_version": settings.reranker_model_version,
         "chunk_schema_version": settings.chunk_schema_version,
     }
-
-
-@lru_cache(maxsize=1)
-def _dummy_cache_marker() -> bool:
-    """保留模块级 lru_cache 依赖占位，便于旧测试清理缓存时不报错。"""
-    return True

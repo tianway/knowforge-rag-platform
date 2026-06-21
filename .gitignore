@@ -42,3 +42,6 @@ Thumbs.db
 *.bak
 *.rsls
 repro_*.py
+
+# 本地精简版 RAG 项目
+mini-rag/
